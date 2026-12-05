@@ -1,0 +1,31 @@
+export const filmSchema = {
+  name: "film",
+  title: "Film",
+  type: "document",
+  fields: [
+    { name: "title", title: "Title", type: "string", validation: (Rule: any) => Rule.required() },
+    { name: "slug", title: "Slug", type: "slug", options: { source: "title", maxLength: 96 }, validation: (Rule: any) => Rule.required() },
+    { name: "year", title: "Release year", type: "number", validation: (Rule: any) => Rule.required().min(1888).max(2100) },
+    { name: "genre", title: "Genre", type: "string", options: { list: ["Drama", "Comedy", "Romance", "Thriller", "Documentary","Sci-fi"] } },
+    { name: "runtimeMinutes", title: "Runtime (minutes)", type: "number" },
+    { name: "rating", title: "Rating (out of 5)", type: "number", validation: (Rule: any) => Rule.min(0).max(5) },
+    { name: "poster", title: "Poster", type: "image", options: { hotspot: true } },
+    { name: "hasFullReview", title: "Has full review", type: "boolean", initialValue: false },
+    { name: "featured", title: "Editor's pick", type: "boolean", initialValue: false },
+    { name: "synopsis", title: "Synopsis", type: "text", rows: 3 },
+    {
+      name: "review",
+      title: "Review",
+      type: "object",
+      fields: [
+        { name: "author", title: "Reviewer", type: "string" },
+        { name: "title", title: "Review title", type: "string" },
+        { name: "storyRating", title: "Story rating", type: "number", validation: (Rule: any) => Rule.min(0).max(5) },
+        { name: "performancesRating", title: "Performances rating", type: "number", validation: (Rule: any) => Rule.min(0).max(5) },
+        { name: "visualsRating", title: "Visuals rating", type: "number", validation: (Rule: any) => Rule.min(0).max(5) },
+        { name: "body", title: "Review text", type: "text", rows: 6 },
+        { name: "spoilers", title: "Spoiler details", type: "text", rows: 4 },
+      ],
+    },
+  ],
+};
