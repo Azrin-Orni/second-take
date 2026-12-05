@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Film } from "@/content/films";
-import { featuredFilm } from "@/content/films";
+import type { Film } from "@/content/film-types";
 import { StarRating } from "@/components/star-rating";
 
 const pageSize = 6;
@@ -17,7 +16,7 @@ export function FilmHome({ films, layout = "list" }: { films: Film[]; layout?: "
   const availableGenres = [...new Set(films.map((film) => film.genre))].sort();
   const availableYears = [...new Set(films.map((film) => film.year))].sort((a, b) => b - a);
   const heroFilm = films.find((film) => film.featured) ?? films[0];
-  const heroDescription = heroFilm.synopsis || featuredFilm.description;
+  const heroDescription = heroFilm?.synopsis || (heroFilm ? "No synopsis has been added yet." : "Publish a film in Sanity and mark it as Editor’s pick to feature it here.");
   const matchingFilms = useMemo(() => {
     const matches = films.filter((film) => (genre === "All genres" || film.genre === genre) && (year === "All years" || String(film.year) === year));
     // Preserve the chosen editorial order on first load. Apply the sort after a reader changes it.
@@ -58,12 +57,12 @@ export function FilmHome({ films, layout = "list" }: { films: Film[]; layout?: "
         <section className="featured" aria-labelledby="featured-title">
           <div className="featured-copy">
             <p className="eyebrow">Editor’s pick</p>
-            <h1 id="featured-title">{heroFilm.title}</h1>
-            <div className="featured-meta"><span>{heroFilm.year} · {heroFilm.genre}{heroFilm.runtimeMinutes ? ` · ${heroFilm.runtimeMinutes} min` : ""}</span><span className="meta-divider" aria-hidden="true"/><StarRating rating={heroFilm.rating} size="large"/></div>
+            <h1 id="featured-title">{heroFilm?.title ?? "Films coming soon"}</h1>
+            {heroFilm && <div className="featured-meta"><span>{heroFilm.year} · {heroFilm.genre}{heroFilm.runtimeMinutes ? ` · ${heroFilm.runtimeMinutes} min` : ""}</span><span className="meta-divider" aria-hidden="true"/><StarRating rating={heroFilm.rating} size="large"/></div>}
             <p className="featured-description">{heroDescription}</p>
-            <a className="primary-button" href={`/films/${heroFilm.slug}`}>Read reviews</a>
+            {heroFilm && <a className="primary-button" href={`/films/${heroFilm.slug}`}>Read reviews</a>}
           </div>
-          <div className="featured-image"><img src={heroFilm.image} alt={`${heroFilm.title} film still`} /></div>
+          <div className="featured-image">{heroFilm && <img src={heroFilm.image} alt={`${heroFilm.title} film still`} />}</div>
         </section>
 
         <section className={`film-directory${layout === "list" ? " film-directory--list" : ""}`} id="films" aria-labelledby="directory-title">
@@ -76,7 +75,7 @@ export function FilmHome({ films, layout = "list" }: { films: Film[]; layout?: "
             </div>
           </div>
 
-          {visibleFilms.length ? layout === "list" ? <div className="film-list">{visibleFilms.slice(0, 3).map((film) => <FilmListRow film={film} key={film.slug} />)}</div> : <div className="film-grid">{visibleFilms.map((film) => <FilmCard film={film} key={film.slug} />)}</div> : <p className="empty-state">No films match those filters. Try another combination.</p>}
+          {visibleFilms.length ? layout === "list" ? <div className="film-list">{visibleFilms.slice(0, 3).map((film) => <FilmListRow film={film} key={film.slug} />)}</div> : <div className="film-grid">{visibleFilms.map((film) => <FilmCard film={film} key={film.slug} />)}</div> : <p className="empty-state">{films.length ? "No films match those filters. Try another combination." : "No films have been published yet. Add a Film in Sanity and publish it to display it here."}</p>}
 
           {layout === "grid" && <div className="pagination-row">
             <p className="results-count">Showing {matchingFilms.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, matchingFilms.length)} of {matchingFilms.length} films</p>

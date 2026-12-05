@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Film } from "@/content/films";
-import { featuredFilm } from "@/content/films";
+import type { Film } from "@/content/film-types";
 import { StarRating } from "@/components/star-rating";
 
 export function FilmSliderHome({ films }: { films: Film[] }) {
@@ -61,12 +60,12 @@ export function FilmSliderHome({ films }: { films: Film[] }) {
       <section className="featured" aria-labelledby="featured-title">
         <div className="featured-copy">
           <p className="eyebrow">Editor’s pick</p>
-          <h1 id="featured-title">{hero.title}</h1>
-          <div className="featured-meta"><span>{hero.year} · {hero.genre}{hero.runtimeMinutes ? ` · ${hero.runtimeMinutes} min` : ""}</span><span className="meta-divider" aria-hidden="true"/><StarRating rating={hero.rating} size="large"/></div>
-          <p className="featured-description">{hero.synopsis || featuredFilm.description}</p>
-          <a className="primary-button" href={`/films/${hero.slug}`}>Read reviews</a>
+          <h1 id="featured-title">{hero?.title ?? "Films coming soon"}</h1>
+          {hero && <div className="featured-meta"><span>{hero.year} · {hero.genre}{hero.runtimeMinutes ? ` · ${hero.runtimeMinutes} min` : ""}</span><span className="meta-divider" aria-hidden="true"/><StarRating rating={hero.rating} size="large"/></div>}
+          <p className="featured-description">{hero?.synopsis || (hero ? "No synopsis has been added yet." : "Publish a film in Sanity and mark it as Editor’s pick to feature it here.")}</p>
+          {hero && <a className="primary-button" href={`/films/${hero.slug}`}>Read reviews</a>}
         </div>
-        <div className="featured-image"><img src={hero.image} alt={`${hero.title} film still`} /></div>
+        <div className="featured-image">{hero && <img src={hero.image} alt={`${hero.title} film still`} />}</div>
       </section>
       <section className="film-directory slider-directory" id="films" aria-labelledby="directory-title">
         <div className="directory-heading">
@@ -78,6 +77,7 @@ export function FilmSliderHome({ films }: { films: Film[] }) {
           </div>
         </div>
         <div className="slider-stage" ref={stageRef} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
+          {visibleFilms.length > 0 ? <>
           <button className="slider-arrow slider-arrow--left slider-arrow--desktop" aria-label="Previous films" onClick={() => setActive((i) => i <= 0 ? maxIndex : i - 1)}>‹</button>
           <div className="slider-window"><div className="slider-track" style={{ transform: `translateX(-${active * step}px)` }}>
             {visibleFilms.map((film) => <article className={`film-card slider-card${film.featured ? " film-card--featured" : ""}`} key={film.slug}>
@@ -89,12 +89,13 @@ export function FilmSliderHome({ films }: { films: Film[] }) {
             </article>)}
           </div></div>
           <button className="slider-arrow slider-arrow--right slider-arrow--desktop" aria-label="Next films" onClick={() => setActive((i) => i >= maxIndex ? 0 : i + 1)}>›</button>
+          </> : <p className="empty-state slider-empty">No films have been published yet. Add a Film in Sanity and publish it to display it here.</p>}
         </div>
-        <div className="slider-bottom"><div className="slider-dots" role="tablist" aria-label="Choose film group">{Array.from({ length: dotCount }, (_, i) => {
+        {visibleFilms.length > 0 && <div className="slider-bottom"><div className="slider-dots" role="tablist" aria-label="Choose film group">{Array.from({ length: dotCount }, (_, i) => {
           const destination = dotCount === 1 ? 0 : Math.round(i * maxIndex / (dotCount - 1));
           const activeDot = dotCount === 1 ? 0 : Math.round(active * (dotCount - 1) / (maxIndex || 1));
           return <button key={i} className={`slider-dot${i === activeDot ? " is-active" : ""}`} aria-label={`Go to film group ${i + 1}`} aria-selected={i === activeDot} onClick={() => setActive(destination)} />;
-        })}</div><div className="slider-mobile-arrows"><button className="slider-arrow" aria-label="Previous films" onClick={() => setActive((i) => i <= 0 ? maxIndex : i - 1)}>‹</button><button className="slider-arrow" aria-label="Next films" onClick={() => setActive((i) => i >= maxIndex ? 0 : i + 1)}>›</button></div></div>
+        })}</div><div className="slider-mobile-arrows"><button className="slider-arrow" aria-label="Previous films" onClick={() => setActive((i) => i <= 0 ? maxIndex : i - 1)}>‹</button><button className="slider-arrow" aria-label="Next films" onClick={() => setActive((i) => i >= maxIndex ? 0 : i + 1)}>›</button></div></div>}
       </section>
     </main>
   </>;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FilmReview } from "@/content/films";
+import type { FilmReview } from "@/content/film-types";
 import { StarRating } from "@/components/star-rating";
 
 export function FilmReviewPanel({ review, rating }: { review?: FilmReview; rating?: number }) {

@@ -1,11 +1,11 @@
 import { createClient } from "@sanity/client";
-import { sampleFilms, type Film } from "@/content/films";
+import type { Film } from "@/content/film-types";
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
 
 export async function getFilms(): Promise<Film[]> {
-  if (!projectId) return sampleFilms;
+  if (!projectId) return [];
 
   const client = createClient({
     projectId,
@@ -29,5 +29,5 @@ export async function getFilms(): Promise<Film[]> {
     review { author, title, storyRating, performancesRating, visualsRating, body, spoilers }
   }`);
 
-  return films.length ? films : sampleFilms;
+  return films;
 }
